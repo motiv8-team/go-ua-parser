@@ -71,7 +71,7 @@ Edit `rules/bots.yaml`:
   name: "My Bot"
   class: monitor             # search | social | ai | seo-tool | monitor | scraper | other
   vendor: "My Company"
-  verified: false            # true for verified search engine bots
+  verified: false            # always false: a User-Agent alone proves nothing
   match: exact
 ```
 
