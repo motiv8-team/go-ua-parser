@@ -105,6 +105,11 @@ func detectBotHeuristic(ua string) Bot {
 		}
 	}
 
+	// Bots that send nothing but their name, e.g. "AudistoBot".
+	if len(ua) >= 3 && hasPrefixFold(ua[len(ua)-3:], "bot") {
+		return Bot{IsBot: true, Class: BotOther, Confidence: 0.7}
+	}
+
 	// URL in UA is a strong bot signal
 	if strings.Contains(ua, "+http://") || strings.Contains(ua, "+https://") {
 		return Bot{IsBot: true, Class: BotOther, Confidence: 0.8}

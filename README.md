@@ -12,9 +12,9 @@ A high-performance, production-grade HTTP User-Agent parser for Go with first-cl
 
 ## Features
 
-- **1,877 detection rules**: 393 browsers, 997 bots, 79 devices, 392 in-app browsers, 16 engines
+- **2,041 detection rules**: 393 browsers, 1,160 bots, 79 devices, 393 in-app browsers, 16 engines
 - **35 OS types**: Windows (incl. Windows 11 via Client Hints), macOS, iOS, iPadOS, Android, ChromeOS, Linux distros (Ubuntu, Fedora, Debian, Arch, etc.), HarmonyOS, Tizen, KaiOS, FreeBSD, watchOS, tvOS, and more
-- **First-class bot detection**: 997 bots across 7 classes — search engines, social bots, AI crawlers (GPTBot, ClaudeBot, DeepSeekBot, Bytespider), SEO tools, monitoring, scrapers, security scanners
+- **First-class bot detection**: 1,160 bots across 7 classes — search engines, social bots, AI crawlers (GPTBot, ClaudeBot, DeepSeekBot, Bytespider), SEO tools, monitoring, scrapers, security scanners
 - **14 heuristic patterns**: Catches unnamed bots via keywords (bot, crawler, spider, scraper, fetcher, archiver, validator, monitoring, etc.)
 - **Client Hints support**: `Sec-CH-UA-*` headers for accurate modern browser detection, Windows 11 detection
 - **Browser channel detection**: nightly, beta, dev, canary from version patterns
@@ -126,7 +126,7 @@ if bot.IsBot {
 
 **Bot classes:** `search` | `social` | `ai` | `seo-tool` | `monitor` | `scraper` | `other`
 
-**997 named bots** including:
+**1,160 named bots** including:
 
 | Class | Examples |
 |-------|---------|
@@ -376,9 +376,9 @@ Rules are defined in `rules/*.yaml` and compiled to Go source via `cmd/uagen`. G
 |----------|------:|-------------|
 | Browsers | 393 | Chrome, Firefox, Safari, Edge, Opera, Brave, Vivaldi, Samsung Internet, Arc, Whale, DuckDuckGo, 100+ more |
 | Engines | 16 | Blink, WebKit, Gecko, Trident, Presto, EdgeHTML, Goanna, KHTML, Servo, NetSurf, and more |
-| Bots | 997 | Search, social, AI, SEO, monitor, scraper, security scanners, HTTP libraries |
+| Bots | 1,160 | Search, social, AI, SEO, monitor, scraper, security scanners, HTTP libraries |
 | Devices | 79 | iPhones, iPads, Samsung Galaxy, Pixel, Xiaomi, consoles (PS5, Xbox, Switch), TVs, Kindle, Tesla, Apple Watch |
-| In-App | 392 | Facebook, Instagram, TikTok, WeChat, Telegram, Slack, Teams, Spotify, and 50+ more |
+| In-App | 393 | Facebook, Instagram, TikTok, WeChat, Telegram, Slack, Teams, Spotify, and 50+ more |
 | OS | 35 | Windows (10/11), macOS, iOS, iPadOS, Android, ChromeOS, 15+ Linux distros, HarmonyOS, Tizen, KaiOS, BSD variants |
 | Heuristics | 14 | bot, crawler, spider, scraper, fetcher, archiver, validator, monitoring, analyzer, and more |
 

@@ -1569,3 +1569,7 @@ rules:
     name: "Meerkat"
     kind: "mobile-app"
     match: exact
+  - token: "MetaIAB"
+    name: "Facebook"
+    kind: "social"
+    match: exact

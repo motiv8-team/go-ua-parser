@@ -222,3 +222,61 @@ func TestSyncedClientRules(t *testing.T) {
 		t.Errorf("Device.Type = %q, want smarttv", r.Device.Type)
 	}
 }
+
+// TestFacebookInApp pins detection of Meta's bracketed tag lists, whose app
+// name and version are not regular product tokens.
+func TestFacebookInApp(t *testing.T) {
+	p, _ := NewParser()
+	const ios = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21B101 "
+	const android = "Mozilla/5.0 (Linux; Android 10; Pixel 4; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/96.0.4664.104 Mobile Safari/537.36"
+	tests := []struct{ ua, name, version string }{
+		{ios + "[FBAN/FBIOS;FBAV/445.0.0.35.117;FBBV/548375166;FBDV/iPhone12,1]", "Facebook", "445.0.0.35.117"},
+		{android + " [FB_IAB/FB4A;FBAV/29.0.0.23.13;]", "Facebook", "29.0.0.23.13"},
+		{android + "[FBAN/EMA;FBLC/en_US;FBAV/283.0.0.6.117;]", "Facebook Lite", "283.0.0.6.117"},
+		{ios + "[FBAN/MessengerForiOS;FBAV/147.0.0.50.87;FBBV/84235609]", "Facebook Messenger", "147.0.0.50.87"},
+		{android + " [FB_IAB/Orca-Android;FBAV/166.0.0.26.91;]", "Facebook Messenger", "166.0.0.26.91"},
+		{ios + "[FBAN/MessengerLiteForiOS;FBAV/358.0.0.12.127]", "Facebook Messenger Lite", "358.0.0.12.127"},
+		{ios + "[FBAN/WhatsAppSMBIPhone]", "WhatsApp Business", ""},
+		{android + " MetaIAB Facebook", "Facebook", ""},
+		{android + " FBAN/FB4A;FBAV/461.0.0.0.68;FBOP/1", "Facebook", "461.0.0.0.68"},
+		// An ad SDK inside a third-party app.
+		{android + " [FBAN/AudienceNetworkForAndroid;FBAB/com.example.game;FBAV/5.1]", "", ""},
+	}
+	for _, tt := range tests {
+		r := p.ParseString(tt.ua)
+		if r.App.Name != tt.name || r.App.Version != tt.version || r.IsInApp != (tt.name != "") || r.IsBot {
+			t.Errorf("App = %q %q, IsInApp = %v, IsBot = %v, want %q %q\n  UA: %s", r.App.Name, r.App.Version, r.IsInApp, r.IsBot, tt.name, tt.version, tt.ua)
+		}
+	}
+}
+
+// TestBrowserLikeBots pins crawlers whose UA is a complete browser UA plus a
+// name, and which were therefore reported as human visitors.
+func TestBrowserLikeBots(t *testing.T) {
+	p, _ := NewParser()
+	const chrome = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.60 Safari/537.36"
+	tests := []struct {
+		ua    string
+		name  string
+		class BotClass
+	}{
+		{chrome + " Chrome-Lighthouse", "Chrome-Lighthouse", BotMonitor},
+		{chrome + " NewRelicSynthetics/1.0", "New Relic Synthetics", BotMonitor},
+		{chrome + " (ThousandEyes Agent)", "ThousandEyes", BotMonitor},
+		{chrome + " (Checkly, https://www.checklyhq.com)", "Checkly", BotMonitor},
+		{"Mozilla/5.0 (Windows NT 5.1; rv:11.0) Gecko Firefox/11.0 (via ggpht.com GoogleImageProxy)", "GoogleImageProxy", BotSocial},
+		{"Mediapartners-Google", "Mediapartners-Google", BotOther},
+		{"GoogleOther", "GoogleOther", BotSearch},
+		{"AudistoBot", "", BotOther}, // name-only heuristic
+	}
+	for _, tt := range tests {
+		r := p.ParseString(tt.ua)
+		if !r.IsBot || r.Bot.Name != tt.name || r.Bot.Class != tt.class {
+			t.Errorf("Bot = %+v, want %q (%s)\n  UA: %s", r.Bot, tt.name, tt.class, tt.ua)
+		}
+	}
+	// VS Code's embedded browser is a person, not a crawler.
+	if r := p.ParseString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.115.0 Chrome/142.0.7444.265 Electron/39.8.5 Safari/537.36"); r.IsBot {
+		t.Errorf("VS Code reported as bot: %+v", r.Bot)
+	}
+}

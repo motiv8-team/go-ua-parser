@@ -395,4 +395,5 @@ var builtinAppRules = []rule{
 	{pattern: "GoogleLens", matchType: matchExact, appName: "Google Lens", appKind: "search"},
 	{pattern: "mobile.meerkat.ios", matchType: matchExact, appName: "Meerkat", appKind: "mobile-app"},
 	{pattern: "mobile.meerkat.android", matchType: matchExact, appName: "Meerkat", appKind: "mobile-app"},
+	{pattern: "MetaIAB", matchType: matchExact, appName: "Facebook", appKind: "social"},
 }
