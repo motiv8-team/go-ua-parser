@@ -92,17 +92,55 @@ func hasPrefixFold(s, prefix string) bool {
 	return true
 }
 
-func detectBotHeuristic(ua string) Bot {
-	// Common bot indicators (case-insensitive, zero-alloc)
-	botPatterns := []string{
-		"bot/", "bot;", "bot ", "crawler", "spider", "scraper",
-		"archiver", "transcoder", "fetcher", "validator",
-		"checker", "extractor", "monitoring", "analyzer",
-	}
-	for _, pat := range botPatterns {
-		if containsFold(ua, pat) {
-			return Bot{IsBot: true, Class: BotOther, Confidence: 0.7}
+// botWords are common bot indicators (matched case-insensitively).
+var botWords = [...]string{
+	"bot/", "bot;", "bot ", "crawler", "spider", "scraper",
+	"archiver", "transcoder", "fetcher", "validator",
+	"checker", "extractor", "monitoring", "analyzer",
+}
+
+func containsBotWord(s string) bool {
+	for _, w := range botWords {
+		if containsFold(s, w) {
+			return true
 		}
+	}
+	return false
+}
+
+// androidDetails returns the bounds of the part of an Android platform comment
+// that follows the word "Android", up to the closing parenthesis. It holds the
+// device model, which may look like a bot name ("CUBOT X30", "Spider 8").
+func androidDetails(ua string) (start, end int) {
+	i := strings.Index(ua, "Android ")
+	if i < 0 || strings.LastIndexByte(ua[:i], '(') <= strings.LastIndexByte(ua[:i], ')') {
+		return len(ua), len(ua)
+	}
+	depth := 1
+	for j := i; j < len(ua); j++ {
+		switch ua[j] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return i, j
+			}
+		}
+	}
+	return i, len(ua)
+}
+
+func detectBotHeuristic(ua string) Bot {
+	// Sogou names its crawlers "Sogou web spider/4.0", "Sogou-Test-Spider/4.0"
+	// and so on. "Sogou" alone is not enough: it also makes browsers.
+	if strings.Contains(ua, "Sogou") && containsFold(ua, "spider") {
+		return Bot{IsBot: true, Name: "Sogou Spider", Class: BotSearch, Vendor: "Sogou"}
+	}
+
+	start, end := androidDetails(ua)
+	if containsBotWord(ua[:start]) || containsBotWord(ua[end:]) || containsFold(ua[start:end], "bot/") {
+		return Bot{IsBot: true, Class: BotOther, Confidence: 0.7}
 	}
 
 	// Bots that send nothing but their name, e.g. "AudistoBot".

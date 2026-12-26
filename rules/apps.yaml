@@ -1573,3 +1573,7 @@ rules:
     name: "Facebook"
     kind: "social"
     match: exact
+  - token: "SogouSearch"
+    name: "Sogou Search"
+    kind: "search"
+    match: exact

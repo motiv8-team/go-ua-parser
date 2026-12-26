@@ -396,4 +396,5 @@ var builtinBrowserRules = []rule{
 	{pattern: "OPX", matchType: matchExact, browserName: "Opera GX", browserFamily: "Chromium", engineName: "Blink"},
 	{pattern: "OPRGX", matchType: matchExact, browserName: "Opera GX", browserFamily: "Chromium", engineName: "Blink"},
 	{pattern: "OperaGX", matchType: matchExact, browserName: "Opera GX", browserFamily: "WebKit", engineName: "WebKit"},
+	{pattern: "SogouMSE,SogouMobileBrowser", matchType: matchExact, browserName: "Sogou Mobile Browser", browserFamily: "", engineName: ""},
 }

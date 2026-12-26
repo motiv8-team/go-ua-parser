@@ -432,11 +432,6 @@ rules:
     match: exact
 
   # More search engines
-  - token: "Sogou"
-    name: "Sogou Spider"
-    class: search
-    vendor: "Sogou"
-    match: contains
   - token: "Yeti"
     name: "Naver Yeti"
     class: search
@@ -615,11 +610,6 @@ rules:
     name: "YandexImages"
     class: search
     vendor: "Yandex"
-    match: exact
-  - token: "Line"
-    name: "LINE Bot"
-    class: social
-    vendor: "LINE"
     match: exact
 
   # More SEO/marketing bots
@@ -930,7 +920,12 @@ rules:
     name: "Ruby HTTP"
     class: scraper
     vendor: "Ruby"
-    match: prefix
+    match: exact
+  - token: "Ruby,"
+    name: "Ruby HTTP"
+    class: scraper
+    vendor: "Ruby"
+    match: exact
   - token: "Dart/"
     name: "Dart HTTP Client"
     class: scraper

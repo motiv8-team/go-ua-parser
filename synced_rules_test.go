@@ -280,3 +280,47 @@ func TestBrowserLikeBots(t *testing.T) {
 		t.Errorf("VS Code reported as bot: %+v", r.Bot)
 	}
 }
+
+// TestHumansAreNotBots pins real visitors who were reported as bots because an
+// app, browser or phone name resembles a bot name.
+func TestHumansAreNotBots(t *testing.T) {
+	p, _ := NewParser()
+	tests := []struct{ ua, browser, app string }{
+		{"Mozilla/5.0 (Linux; Android 15; CPH2689 Build/UKQ1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/132.0.6834.163 Mobile Safari/537.36 Line/15.0.0/IAB", "Chrome", "LINE"},
+		{"Mozilla/5.0 (iPhone; CPU iPhone OS 9_2_1 like Mac OS X) AppleWebKit/601.1.46 (KHTML, like Gecko) Mobile/13D15 Safari Line/5.10.0", "Safari", "LINE"},
+		{"Mozilla/5.0 (Linux; Android 10; Global3 B01; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/68.0.3440.106 Mobile Safari/537.36 AWP/2.0 SogouMSE,SogouMobileBrowser/6.5.11", "Sogou Mobile Browser", ""},
+		{"Mozilla/5.0 (Linux; Android 10; CUBOT J9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.152 Mobile Safari/537.36", "Chrome", ""},
+		{"Mozilla/5.0 (Linux; Android 13; Spider 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36", "Chrome", ""},
+		{"Mozilla/5.0 (Linux; Android 8.1.0; Ruby5S) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36", "Chrome", ""},
+	}
+	for _, tt := range tests {
+		r := p.ParseString(tt.ua)
+		if r.IsBot || r.Browser.Name != tt.browser || r.App.Name != tt.app {
+			t.Errorf("IsBot = %v (%q), Browser = %q, App = %q, want false, %q, %q\n  UA: %s", r.IsBot, r.Bot.Name, r.Browser.Name, r.App.Name, tt.browser, tt.app, tt.ua)
+		}
+	}
+}
+
+// TestBotsNearHumanNames pins the crawlers closest to TestHumansAreNotBots.
+func TestBotsNearHumanNames(t *testing.T) {
+	p, _ := NewParser()
+	tests := []struct {
+		ua    string
+		name  string
+		class BotClass
+	}{
+		{"Sogou web spider/4.0(+http://www.sogou.com/docs/help/webmasters.htm#07)", "Sogou Spider", BotSearch},
+		{"Sogou-Test-Spider/4.0 (compatible; MSIE 5.5; Windows 98)", "Sogou Spider", BotSearch},
+		{"Ruby, Twurly v1.1 (https://twurly.org)", "Ruby HTTP", BotScraper},
+		// A crawler imitating an Android phone, named after or inside the
+		// platform comment.
+		{"Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2272.96 Mobile Safari/537.36 (compatible; Examplebot/1.0; https://example.com)", "", BotOther},
+		{"Mozilla/5.0 (Linux; Android 6.0.1; Examplebot/1.0) AppleWebKit/537.36", "", BotOther},
+	}
+	for _, tt := range tests {
+		r := p.ParseString(tt.ua)
+		if !r.IsBot || r.Bot.Name != tt.name || r.Bot.Class != tt.class {
+			t.Errorf("Bot = %+v, want %q (%s)\n  UA: %s", r.Bot, tt.name, tt.class, tt.ua)
+		}
+	}
+}

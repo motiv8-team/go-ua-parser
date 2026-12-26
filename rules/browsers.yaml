@@ -1996,3 +1996,8 @@ rules:
     family: "WebKit"
     engine: "WebKit"
     match: exact
+  - token: "SogouMSE,SogouMobileBrowser"
+    browser: "Sogou Mobile Browser"
+    family: ""
+    engine: ""
+    match: exact
