@@ -152,10 +152,10 @@ func loadBuiltinRules(p *Parser) error {
 	}
 	browserRules = append(browserRules, builtinBrowserRules...)
 	p.browsers.rules = browserRules
-	p.browsers.buildTrie()
+	p.browsers.buildIndex()
 
 	p.engines.rules = builtinEngineRules
-	p.engines.buildTrie()
+	p.engines.buildIndex()
 
 	p.oses.rules = nil
 
@@ -170,7 +170,7 @@ func loadBuiltinRules(p *Parser) error {
 	}
 	deviceRules = append(deviceRules, builtinDeviceRules...)
 	p.devices.rules = deviceRules
-	p.devices.buildTrie()
+	p.devices.buildIndex()
 
 	p.cpus.rules = nil
 
@@ -185,9 +185,9 @@ func loadBuiltinRules(p *Parser) error {
 	}
 	botRules = append(botRules, builtinBotRules...)
 	p.bots.rules = botRules
-	p.bots.buildTrie()
+	p.bots.buildIndex()
 
 	p.apps.rules = builtinAppRules
-	p.apps.buildTrie()
+	p.apps.buildIndex()
 	return nil
 }

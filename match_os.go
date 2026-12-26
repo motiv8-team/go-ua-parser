@@ -56,7 +56,7 @@ func parseOSFromComment(comment string) OS {
 		// "CPU iPhone OS 17_4 like Mac OS X" or "CPU OS 17_4 like Mac OS X"
 		ver := extractOSVersion(comment, "OS ")
 		if ver != "" {
-			ver = strings.ReplaceAll(ver, "_", ".")
+			ver = dottedVersion(ver)
 			os.Version = ver
 			os.Major, os.Minor, os.Patch = splitVersion(ver)
 		}
@@ -82,7 +82,7 @@ func parseOSFromComment(comment string) OS {
 			if end < 0 {
 				end = len(rest)
 			}
-			ver := strings.ReplaceAll(rest[:end], "_", ".")
+			ver := dottedVersion(rest[:end])
 			os.Version = ver
 			os.Major, os.Minor, os.Patch = splitVersion(ver)
 		}
@@ -192,6 +192,16 @@ func extractOSVersion(comment, marker string) string {
 		end = len(rest)
 	}
 	return rest[:end]
+}
+
+// dottedVersion turns "17_4" into "17.4".
+func dottedVersion(ver string) string {
+	// Browsers on macOS have reported this version, whatever the real one is,
+	// since macOS 11. Skip the allocation for it.
+	if ver == "10_15_7" {
+		return "10.15.7"
+	}
+	return strings.ReplaceAll(ver, "_", ".")
 }
 
 func mapWindowsNT(ntVer string) string {

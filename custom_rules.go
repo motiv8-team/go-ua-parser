@@ -20,7 +20,7 @@ type BotRule struct {
 	Name     string
 	Class    BotClass
 	Vendor   string
-	Verified bool
+	Verified bool   // copied to Bot.IsVerified; the parser itself verifies nothing
 	Match    string // "exact", "contains", "prefix", or "regex" (RE2 syntax)
 }
 
@@ -117,7 +117,7 @@ func deviceRuleToInternal(dr DeviceRule) (rule, error) {
 }
 
 // WithCustomBrowserRules adds custom browser rules. Precedence is not simply
-// "custom before builtin": exact-match rules are looked up in a single trie
+// "custom before builtin": exact-match rules are looked up in a single index
 // where the first-inserted rule for a given token wins, so a custom exact
 // rule overrides a builtin exact rule for the same token. Non-exact rules
 // (contains/prefix/regex) are only consulted when no exact rule matched the
@@ -131,7 +131,7 @@ func WithCustomBrowserRules(rules []BrowserRule) Option {
 }
 
 // WithCustomBotRules adds custom bot rules. Precedence is not simply "custom
-// before builtin": exact-match rules are looked up in a single trie where
+// before builtin": exact-match rules are looked up in a single index where
 // the first-inserted rule for a given token wins, so a custom exact rule
 // overrides a builtin exact rule for the same token. Non-exact rules
 // (contains/prefix/regex) are only consulted when no exact rule matched the
@@ -147,7 +147,7 @@ func WithCustomBotRules(rules []BotRule) Option {
 }
 
 // WithCustomDeviceRules adds custom device rules. Precedence is not simply
-// "custom before builtin": exact-match rules are looked up in a single trie
+// "custom before builtin": exact-match rules are looked up in a single index
 // where the first-inserted rule for a given token wins, so a custom exact
 // rule overrides a builtin exact rule for the same token. Non-exact rules
 // (contains/prefix/regex) are only consulted when no exact rule matched the

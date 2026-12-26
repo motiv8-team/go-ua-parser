@@ -83,7 +83,7 @@ func TestCustomBotRuleValidRegexMatches(t *testing.T) {
 
 func TestNewParserCustomRegexConcurrent(t *testing.T) {
 	// Constructing many parsers concurrently, each with its own custom regex
-	// bot rule, must be race-free: buildTrie must never mutate shared rule
+	// bot rule, must be race-free: buildIndex must never mutate shared rule
 	// state (see matcher.go), and each parser's regex must be compiled
 	// independently during NewParser/loadBuiltinRules. Run with -race.
 	const n = 20

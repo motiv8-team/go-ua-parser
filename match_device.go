@@ -21,14 +21,10 @@ func (p *Parser) matchDevice(tokens []token, out *Result) {
 	// Also check comments for contains-match device rules
 	for i := range tokens {
 		if tokens[i].comment != "" {
-			for j := range p.devices.nonExactIdx {
-				idx := p.devices.nonExactIdx[j]
-				r := &p.devices.rules[idx]
-				if r.matches(tokens[i].comment) {
-					out.Device.Type = r.deviceType
-					out.Device.Vendor = r.deviceVendor
-					return
-				}
+			if r, ok := p.devices.lookupNonExact(tokens[i].comment); ok {
+				out.Device.Type = r.deviceType
+				out.Device.Vendor = r.deviceVendor
+				return
 			}
 		}
 	}
