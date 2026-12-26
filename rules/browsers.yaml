@@ -1981,3 +1981,18 @@ rules:
     family: ""
     engine: ""
     match: exact
+  - token: "OPX"
+    browser: "Opera GX"
+    family: "Chromium"
+    engine: "Blink"
+    match: exact
+  - token: "OPRGX"
+    browser: "Opera GX"
+    family: "Chromium"
+    engine: "Blink"
+    match: exact
+  - token: "OperaGX"
+    browser: "Opera GX"
+    family: "WebKit"
+    engine: "WebKit"
+    match: exact

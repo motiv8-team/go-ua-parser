@@ -21,6 +21,19 @@ func TestReclassificationGuards(t *testing.T) {
 		{"Cloudflare-Healthchecks/1.0", BotMonitor},
 		{"Mozilla/5.0 (compatible; Kimi-User/1.0; +https://kimi.ai)", BotAI},
 		{"Lightpanda/1.0", BotScraper},
+		// Sits inside an otherwise normal Chrome UA with no URL, so without an
+		// exact rule it is reported as a human Chrome user.
+		{"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-Agent/1.0) Chrome/154.0.0.0 Safari/537.36", BotAI},
+		{"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Google-Agent)", BotAI},
+		{"claude-code/2.1.107 (cli)", BotAI},
+		{"HatchFeed/1.0 (+https://agent.meta.ai; link preview)", BotAI},
+		{"Mozilla/5.0 (compatible; ibou-search/2.0; +https://ibou.com/crawlers.html)", BotSearch},
+		{"Mozilla/5.0 (compatible; Fluxerbot/1.0; +https://fluxer.app)", BotSocial},
+		{"DigitalOcean Uptime Probe 0.28.0 (https://digitalocean.com)", BotMonitor},
+		{"ScanMySEO-Preview/1.0 (+https://www.scanmyseo.com/about/how-it-works)", BotSEO},
+		{"Expanse, a Palo Alto Networks company, searches across the global IPv4 space", BotScraper},
+		{"Deno/2.9.6", BotScraper},
+		{"Bun/1.4.4", BotScraper},
 	}
 	for _, tt := range tests {
 		t.Run(tt.ua, func(t *testing.T) {
@@ -179,4 +192,33 @@ func TestSyncedBotAndAppDetections(t *testing.T) {
 			t.Errorf("IsBot = true, want false (app, not a bot)\n  UA: %s", ua)
 		}
 	})
+}
+
+// TestBotVersionSeparator pins the version of bots that put their details
+// outside the parenthesized comment, where the ";" separator directly follows
+// the version.
+func TestBotVersionSeparator(t *testing.T) {
+	p, _ := NewParser()
+	r := p.ParseString("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.3; +https://openai.com/gptbot")
+	if r.Bot.Name != "GPTBot" || r.Bot.Version != "1.3" {
+		t.Errorf("Bot = %q %q, want GPTBot 1.3", r.Bot.Name, r.Bot.Version)
+	}
+}
+
+// TestSyncedClientRules pins browser, app and device rules from the December
+// 2026 sync.
+func TestSyncedClientRules(t *testing.T) {
+	p, _ := NewParser()
+	if r := p.ParseString("OperaGX/3.3.2 (iPhone; iOS 27.0.1; Scale/3.00)"); r.Browser.Name != "Opera GX" {
+		t.Errorf("Browser.Name = %q, want Opera GX", r.Browser.Name)
+	}
+	if r := p.ParseString("Mozilla/5.0 (Linux; Android 12; AC2001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/156.0.8078.47 Mobile Safari/537.36 GoogleApp/17.69.20.ve.arm64 GoogleLens"); r.App.Name != "Google Lens" || r.Browser.Name != "Chrome" || r.IsBot {
+		t.Errorf("App = %q, Browser = %q, IsBot = %v, want Google Lens, Chrome, false", r.App.Name, r.Browser.Name, r.IsBot)
+	}
+	if r := p.ParseString("Mozilla/5.0 (PlayStation Vita 3.01) AppleWebKit/536.26 (KHTML, like Gecko) Silk/3.2"); r.Device.Type != "console" || r.Device.Vendor != "Sony" {
+		t.Errorf("Device = %+v, want Sony console", r.Device)
+	}
+	if r := p.ParseString("Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15 HZN/5.29 (MN=DCX960;PC=EOSSTB;)"); r.Device.Type != "smarttv" {
+		t.Errorf("Device.Type = %q, want smarttv", r.Device.Type)
+	}
 }

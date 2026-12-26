@@ -1511,16 +1511,16 @@ rules:
     class: scraper
     vendor: "Typhoeus"
     match: exact
-  - token: "Deno/"
+  - token: "Deno"
     name: "Deno"
     class: scraper
     vendor: "Deno"
-    match: prefix
-  - token: "Bun/"
+    match: exact
+  - token: "Bun"
     name: "Bun"
     class: scraper
     vendor: "Oven"
-    match: prefix
+    match: exact
   - token: "PostmanRuntime"
     name: "Postman"
     class: scraper
@@ -5421,5 +5421,341 @@ rules:
     name: "ProRataInc"
     class: ai
     vendor: ""
+    verified: false
+    match: exact
+  - token: "Claude-Agent"
+    name: "Claude-Agent"
+    class: ai
+    vendor: "Anthropic"
+    verified: false
+    match: exact
+  - token: "claude-code"
+    name: "Claude Code"
+    class: ai
+    vendor: "Anthropic"
+    verified: false
+    match: exact
+  - token: "Google-Agent"
+    name: "Google-Agent"
+    class: ai
+    vendor: "Google"
+    verified: false
+    match: exact
+  - token: "Google-GeminiNotebook"
+    name: "Google-GeminiNotebook"
+    class: ai
+    vendor: "Google"
+    verified: false
+    match: exact
+  - token: "Google-Jetski-Antigravity"
+    name: "Google Antigravity"
+    class: ai
+    vendor: "Google"
+    verified: false
+    match: exact
+  - token: "HatchFeed"
+    name: "HatchFeed"
+    class: ai
+    vendor: "Meta"
+    verified: false
+    match: exact
+  - token: "GitHubCopilotRuntime-WebFetch"
+    name: "GitHub Copilot"
+    class: ai
+    vendor: "GitHub"
+    verified: false
+    match: exact
+  - token: "OpenCode-User"
+    name: "OpenCode-User"
+    class: ai
+    vendor: "OpenCode"
+    verified: false
+    match: exact
+  - token: "opencode-smartfetch"
+    name: "opencode-smartfetch"
+    class: ai
+    vendor: "OpenCode"
+    verified: false
+    match: exact
+  - token: "grok-agent"
+    name: "grok-agent"
+    class: ai
+    vendor: "xAI"
+    verified: false
+    match: exact
+  - token: "MiniMaxAgent"
+    name: "MiniMaxAgent"
+    class: ai
+    vendor: "MiniMax"
+    verified: false
+    match: exact
+  - token: "qoderclicn"
+    name: "qoderclicn"
+    class: ai
+    vendor: "Qoder"
+    verified: false
+    match: exact
+  - token: "KiroServer"
+    name: "Kiro"
+    class: ai
+    vendor: "Amazon"
+    verified: false
+    match: exact
+  - token: "QwenCode"
+    name: "Qwen Code"
+    class: ai
+    vendor: "Alibaba"
+    verified: false
+    match: exact
+  - token: "ZCode-WebFetch"
+    name: "ZCode-WebFetch"
+    class: ai
+    vendor: "ZCode"
+    verified: false
+    match: exact
+  - token: "Augment-WebFetch"
+    name: "Augment-WebFetch"
+    class: ai
+    vendor: "Augment Code"
+    verified: false
+    match: exact
+  - token: "ClueWeb-Crawler"
+    name: "ClueWeb-Crawler"
+    class: ai
+    vendor: "Carnegie Mellon University"
+    verified: false
+    match: exact
+  - token: "AgentDrivesAgent"
+    name: "AgentDrivesAgent"
+    class: ai
+    vendor: "AgentDrives"
+    verified: false
+    match: exact
+  - token: "Keenable-User"
+    name: "Keenable-User"
+    class: ai
+    vendor: "Keenable"
+    verified: false
+    match: exact
+  - token: "SofyaBot"
+    name: "SofyaBot"
+    class: ai
+    vendor: "Sofya"
+    verified: false
+    match: exact
+  - token: "Sofya-User"
+    name: "Sofya-User"
+    class: ai
+    vendor: "Sofya"
+    verified: false
+    match: exact
+  - token: "ConareBot"
+    name: "ConareBot"
+    class: ai
+    vendor: "Conare"
+    verified: false
+    match: exact
+  - token: "RiverBot"
+    name: "RiverBot"
+    class: ai
+    vendor: "River"
+    verified: false
+    match: exact
+  - token: "SeltzSitemapFetcher"
+    name: "SeltzSitemapFetcher"
+    class: ai
+    vendor: "Seltz"
+    verified: false
+    match: exact
+  - token: "ClarityBot"
+    name: "ClarityBot"
+    class: ai
+    vendor: "Clarity"
+    verified: false
+    match: exact
+  - token: "FreeSerpAIBot"
+    name: "FreeSerpAIBot"
+    class: ai
+    vendor: "FreeSerp"
+    verified: false
+    match: exact
+  - token: "GeneralRetrievalBot"
+    name: "GeneralRetrievalBot"
+    class: ai
+    vendor: "AxionOrbital Space"
+    verified: false
+    match: exact
+  - token: "Haiku-SearchBot"
+    name: "Haiku-SearchBot"
+    class: ai
+    vendor: "Haiku"
+    verified: false
+    match: exact
+  - token: "Liner-User"
+    name: "Liner-User"
+    class: ai
+    vendor: "Liner"
+    verified: false
+    match: exact
+  - token: "SunriseTranscriptionReach"
+    name: "SunriseTranscriptionReach"
+    class: ai
+    vendor: "Sunrise Transcription"
+    verified: false
+    match: exact
+  - token: "ibou-search"
+    name: "ibou-search"
+    class: search
+    vendor: "Ibou"
+    verified: false
+    match: exact
+  - token: "Dcard-link-preview-bot"
+    name: "Dcard-link-preview-bot"
+    class: social
+    vendor: "Dcard"
+    verified: false
+    match: exact
+  - token: "Fluxerbot"
+    name: "Fluxerbot"
+    class: social
+    vendor: "Fluxer"
+    verified: false
+    match: exact
+  - token: "AIManagedAgents-Agent"
+    name: "AIManagedAgents-Agent"
+    class: monitor
+    vendor: "AI Managed Agents"
+    verified: false
+    match: exact
+  - token: "EchelonGraphBot"
+    name: "EchelonGraphBot"
+    class: monitor
+    vendor: "EchelonGraph"
+    verified: false
+    match: exact
+  - token: "MiddleNetwork-User"
+    name: "MiddleNetwork-User"
+    class: monitor
+    vendor: "middle.network"
+    verified: false
+    match: exact
+  - token: "MiddleNetwork-Check"
+    name: "MiddleNetwork-Check"
+    class: monitor
+    vendor: "middle.network"
+    verified: false
+    match: exact
+  - token: "GoDaddy-UptimeMonitoring"
+    name: "GoDaddy-UptimeMonitoring"
+    class: monitor
+    vendor: "GoDaddy"
+    verified: false
+    match: exact
+  - token: "DigitalOcean"
+    name: "DigitalOcean Uptime Probe"
+    class: monitor
+    vendor: "DigitalOcean"
+    verified: false
+    match: exact
+  - token: "InstaWP"
+    name: "InstaWP"
+    class: monitor
+    vendor: "InstaWP"
+    verified: false
+    match: exact
+  - token: "AIReadableBot"
+    name: "AIReadableBot"
+    class: seo-tool
+    vendor: "AIReadable"
+    verified: false
+    match: exact
+  - token: "metricsmine"
+    name: "metricsmine"
+    class: seo-tool
+    vendor: "MetricsMine"
+    verified: false
+    match: exact
+  - token: "ScanMySEO"
+    name: "ScanMySEO"
+    class: seo-tool
+    vendor: "ScanMySEO"
+    verified: false
+    match: exact
+  - token: "ScanMySEO-Preview"
+    name: "ScanMySEO-Preview"
+    class: seo-tool
+    vendor: "ScanMySEO"
+    verified: false
+    match: exact
+  - token: "OAI-AdsBot"
+    name: "OAI-AdsBot"
+    class: other
+    vendor: "OpenAI"
+    verified: false
+    match: exact
+  - token: "EnfiladeBot"
+    name: "EnfiladeBot"
+    class: other
+    vendor: "Enfilade"
+    verified: false
+    match: exact
+  - token: "ScooterZA"
+    name: "ScooterZA"
+    class: other
+    vendor: "Tech Warrior"
+    verified: false
+    match: exact
+  - token: "CookieRocksBot"
+    name: "CookieRocksBot"
+    class: other
+    vendor: "Cookie Rocks"
+    verified: false
+    match: exact
+  - token: "Parsebot"
+    name: "Parsebot"
+    class: other
+    vendor: "ParseAPI"
+    verified: false
+    match: exact
+  - token: "Expanse,"
+    name: "Palo Alto Expanse"
+    class: scraper
+    vendor: "Palo Alto Networks"
+    verified: false
+    match: exact
+  - token: "python-urllib3"
+    name: "python-urllib3"
+    class: scraper
+    vendor: "urllib3"
+    verified: false
+    match: exact
+  - token: "Python-httplib2"
+    name: "Python-httplib2"
+    class: scraper
+    vendor: "httplib2"
+    verified: false
+    match: exact
+  - token: "PycURL"
+    name: "PycURL"
+    class: scraper
+    vendor: "PycURL"
+    verified: false
+    match: exact
+  - token: "go-resty"
+    name: "go-resty"
+    class: scraper
+    vendor: "Resty"
+    verified: false
+    match: exact
+  - token: "Java-http-client"
+    name: "Java-http-client"
+    class: scraper
+    vendor: "OpenJDK"
+    verified: false
+    match: exact
+  - token: "WWW-Mechanize"
+    name: "WWW-Mechanize"
+    class: scraper
+    vendor: "WWW-Mechanize"
     verified: false
     match: exact

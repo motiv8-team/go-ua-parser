@@ -9,6 +9,8 @@ var builtinDeviceRules = []rule{
 	{pattern: "Xbox One", matchType: matchContains, deviceType: "console", deviceVendor: "Microsoft", deviceModel: "Xbox One"},
 	{pattern: "Switch", matchType: matchExact, deviceType: "console", deviceVendor: "Nintendo", deviceModel: "Switch"},
 	{pattern: "Steam Deck", matchType: matchContains, deviceType: "console", deviceVendor: "Valve", deviceModel: "Steam Deck"},
+	{pattern: "PlayStation Vita", matchType: matchContains, deviceType: "console", deviceVendor: "Sony", deviceModel: "PlayStation Vita"},
+	{pattern: "PlayStation TV", matchType: matchContains, deviceType: "console", deviceVendor: "Sony", deviceModel: "PlayStation TV"},
 	{pattern: "PlayStation", matchType: matchExact, deviceType: "console", deviceVendor: "Sony", deviceModel: ""},
 	{pattern: "Xbox", matchType: matchExact, deviceType: "console", deviceVendor: "Microsoft", deviceModel: ""},
 	{pattern: "Nintendo", matchType: matchExact, deviceType: "console", deviceVendor: "Nintendo", deviceModel: ""},
@@ -79,4 +81,5 @@ var builtinDeviceRules = []rule{
 	{pattern: "Tesla", matchType: matchContains, deviceType: "car", deviceVendor: "Tesla", deviceModel: ""},
 	{pattern: "CarPlay", matchType: matchContains, deviceType: "car", deviceVendor: "Apple", deviceModel: ""},
 	{pattern: "Android Auto", matchType: matchContains, deviceType: "car", deviceVendor: "Google", deviceModel: ""},
+	{pattern: "HZN", matchType: matchExact, deviceType: "smarttv", deviceVendor: "Liberty Global", deviceModel: ""},
 }

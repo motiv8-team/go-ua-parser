@@ -71,6 +71,12 @@ func (t *tokenizer) tokenize() []token {
 				i++
 			}
 			ver = ua[verStart:i]
+			// Some bots (e.g. GPTBot) put their details outside the comment:
+			// "...); compatible; GPTBot/1.3; +https://...". The separator is
+			// not part of the version.
+			for len(ver) > 0 && ver[len(ver)-1] == ';' {
+				ver = ver[:len(ver)-1]
+			}
 		}
 
 		if name != "" {

@@ -391,4 +391,8 @@ var builtinAppRules = []rule{
 	{pattern: "dogtorance", matchType: matchExact, appName: "Dogtorance", appKind: "mobile-app"},
 	{pattern: "RingCentral", matchType: matchExact, appName: "RingCentral", appKind: "mobile-app"},
 	{pattern: "RockstarGames", matchType: matchExact, appName: "Rockstar Games Launcher", appKind: "mobile-app"},
+	{pattern: "GoogleApp", matchType: matchExact, appName: "Google Search App", appKind: "search"},
+	{pattern: "GoogleLens", matchType: matchExact, appName: "Google Lens", appKind: "search"},
+	{pattern: "mobile.meerkat.ios", matchType: matchExact, appName: "Meerkat", appKind: "mobile-app"},
+	{pattern: "mobile.meerkat.android", matchType: matchExact, appName: "Meerkat", appKind: "mobile-app"},
 }
