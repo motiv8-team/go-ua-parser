@@ -1553,3 +1553,27 @@ rules:
     name: "Rockstar Games Launcher"
     kind: "mobile-app"
     match: exact
+  - token: "GoogleApp"
+    name: "Google Search App"
+    kind: "search"
+    match: exact
+  - token: "GoogleLens"
+    name: "Google Lens"
+    kind: "search"
+    match: exact
+  - token: "mobile.meerkat.ios"
+    name: "Meerkat"
+    kind: "mobile-app"
+    match: exact
+  - token: "mobile.meerkat.android"
+    name: "Meerkat"
+    kind: "mobile-app"
+    match: exact
+  - token: "MetaIAB"
+    name: "Facebook"
+    kind: "social"
+    match: exact
+  - token: "SogouSearch"
+    name: "Sogou Search"
+    kind: "search"
+    match: exact

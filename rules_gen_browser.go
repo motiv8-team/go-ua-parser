@@ -393,4 +393,8 @@ var builtinBrowserRules = []rule{
 	{pattern: "Stadium", matchType: matchExact, browserName: "Stadium", browserFamily: "", engineName: ""},
 	{pattern: "UCPC", matchType: matchExact, browserName: "UC Browser", browserFamily: "", engineName: "Blink"},
 	{pattern: "bdhonorbrowser", matchType: matchExact, browserName: "Honor Browser", browserFamily: "", engineName: ""},
+	{pattern: "OPX", matchType: matchExact, browserName: "Opera GX", browserFamily: "Chromium", engineName: "Blink"},
+	{pattern: "OPRGX", matchType: matchExact, browserName: "Opera GX", browserFamily: "Chromium", engineName: "Blink"},
+	{pattern: "OperaGX", matchType: matchExact, browserName: "Opera GX", browserFamily: "WebKit", engineName: "WebKit"},
+	{pattern: "SogouMSE,SogouMobileBrowser", matchType: matchExact, browserName: "Sogou Mobile Browser", browserFamily: "", engineName: ""},
 }

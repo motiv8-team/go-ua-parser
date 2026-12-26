@@ -106,7 +106,7 @@ func (p *Parser) ParseInto(input Input, out *Result) {
 
 	p.matchBot(tokens, input.UAString, out)
 	if !out.IsBot {
-		p.matchApp(tokens, out)
+		p.matchApp(tokens, input.UAString, out)
 		p.matchBrowser(tokens, out)
 		p.matchEngine(tokens, out)
 	}

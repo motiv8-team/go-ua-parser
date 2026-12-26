@@ -1090,11 +1090,11 @@
   },
   {
     "ua": "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 Sogou Explorer/2.X.9.0",
-    "browser": "",
+    "browser": "Sogou Browser",
     "os": "Windows",
-    "isBot": true,
-    "botName": "Sogou Spider",
-    "botClass": "search",
+    "isBot": false,
+    "botName": "",
+    "botClass": "",
     "device": "desktop"
   },
   {

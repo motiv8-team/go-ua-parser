@@ -30,6 +30,16 @@ rules:
     vendor: "Valve"
     model: "Steam Deck"
     match: contains
+  - token: "PlayStation Vita"
+    type: "console"
+    vendor: "Sony"
+    model: "PlayStation Vita"
+    match: contains
+  - token: "PlayStation TV"
+    type: "console"
+    vendor: "Sony"
+    model: "PlayStation TV"
+    match: contains
   - token: "PlayStation"
     type: "console"
     vendor: "Sony"
@@ -339,3 +349,7 @@ rules:
     type: "car"
     vendor: "Google"
     match: contains
+  - token: "HZN"
+    type: "smarttv"
+    vendor: "Liberty Global"
+    match: exact

@@ -12,9 +12,9 @@ A high-performance, production-grade HTTP User-Agent parser for Go with first-cl
 
 ## Features
 
-- **1,811 detection rules**: 390 browsers, 941 bots, 76 devices, 388 in-app browsers, 16 engines
+- **2,042 detection rules**: 394 browsers, 1,159 bots, 79 devices, 394 in-app browsers, 16 engines
 - **35 OS types**: Windows (incl. Windows 11 via Client Hints), macOS, iOS, iPadOS, Android, ChromeOS, Linux distros (Ubuntu, Fedora, Debian, Arch, etc.), HarmonyOS, Tizen, KaiOS, FreeBSD, watchOS, tvOS, and more
-- **First-class bot detection**: 941 bots across 7 classes — search engines, social bots, AI crawlers (GPTBot, ClaudeBot, DeepSeekBot, Bytespider), SEO tools, monitoring, scrapers, security scanners
+- **First-class bot detection**: 1,159 bots across 7 classes — search engines, social bots, AI crawlers (GPTBot, ClaudeBot, DeepSeekBot, Bytespider), SEO tools, monitoring, scrapers, security scanners
 - **14 heuristic patterns**: Catches unnamed bots via keywords (bot, crawler, spider, scraper, fetcher, archiver, validator, monitoring, etc.)
 - **Client Hints support**: `Sec-CH-UA-*` headers for accurate modern browser detection, Windows 11 detection
 - **Browser channel detection**: nightly, beta, dev, canary from version patterns
@@ -126,7 +126,7 @@ if bot.IsBot {
 
 **Bot classes:** `search` | `social` | `ai` | `seo-tool` | `monitor` | `scraper` | `other`
 
-**821 named bots** including:
+**1,159 named bots** including:
 
 | Class | Examples |
 |-------|---------|
@@ -374,11 +374,11 @@ Rules are defined in `rules/*.yaml` and compiled to Go source via `cmd/uagen`. G
 
 | Category | Count | Description |
 |----------|------:|-------------|
-| Browsers | 385 | Chrome, Firefox, Safari, Edge, Opera, Brave, Vivaldi, Samsung Internet, Arc, Whale, DuckDuckGo, 100+ more |
+| Browsers | 394 | Chrome, Firefox, Safari, Edge, Opera, Brave, Vivaldi, Samsung Internet, Arc, Whale, DuckDuckGo, 100+ more |
 | Engines | 16 | Blink, WebKit, Gecko, Trident, Presto, EdgeHTML, Goanna, KHTML, Servo, NetSurf, and more |
-| Bots | 821 | Search, social, AI, SEO, monitor, scraper, security scanners, HTTP libraries |
-| Devices | 76 | iPhones, iPads, Samsung Galaxy, Pixel, Xiaomi, consoles (PS5, Xbox, Switch), TVs, Kindle, Tesla, Apple Watch |
-| In-App | 368 | Facebook, Instagram, TikTok, WeChat, Telegram, Slack, Teams, Spotify, and 50+ more |
+| Bots | 1,159 | Search, social, AI, SEO, monitor, scraper, security scanners, HTTP libraries |
+| Devices | 79 | iPhones, iPads, Samsung Galaxy, Pixel, Xiaomi, consoles (PS5, Xbox, Switch), TVs, Kindle, Tesla, Apple Watch |
+| In-App | 394 | Facebook, Instagram, TikTok, WeChat, Telegram, Slack, Teams, Spotify, and 50+ more |
 | OS | 35 | Windows (10/11), macOS, iOS, iPadOS, Android, ChromeOS, 15+ Linux distros, HarmonyOS, Tizen, KaiOS, BSD variants |
 | Heuristics | 14 | bot, crawler, spider, scraper, fetcher, archiver, validator, monitoring, analyzer, and more |
 
