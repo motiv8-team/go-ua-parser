@@ -13,6 +13,9 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets Codecov verify uploads without a stored token
     strategy:
       matrix:
         go-version: ['1.22', '1.23']
@@ -33,13 +36,14 @@ jobs:
         run: go test ./... -race -count=1
 
       - name: Test with coverage
-        run: go test ./... -coverprofile=coverage.out -covermode=atomic
+        run: go test . -coverprofile=coverage.out -covermode=atomic
 
       - name: Upload coverage
         if: matrix.go-version == '1.23'
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         with:
-          file: ./coverage.out
+          files: ./coverage.out
+          use_oidc: true
         continue-on-error: true
 
   fuzz:

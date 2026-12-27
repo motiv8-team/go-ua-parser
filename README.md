@@ -5,6 +5,7 @@ A high-performance, production-grade HTTP User-Agent parser for Go with first-cl
 [![Go Reference](https://pkg.go.dev/badge/github.com/motiv8-team/go-ua-parser.svg)](https://pkg.go.dev/github.com/motiv8-team/go-ua-parser)
 [![Go Report Card](https://goreportcard.com/badge/github.com/motiv8-team/go-ua-parser)](https://goreportcard.com/report/github.com/motiv8-team/go-ua-parser)
 [![CI](https://github.com/motiv8-team/go-ua-parser/actions/workflows/ci.yaml/badge.svg)](https://github.com/motiv8-team/go-ua-parser/actions/workflows/ci.yaml)
+[![Coverage](https://codecov.io/gh/motiv8-team/go-ua-parser/graph/badge.svg)](https://codecov.io/gh/motiv8-team/go-ua-parser)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/motiv8-team/go-ua-parser.svg)](https://github.com/motiv8-team/go-ua-parser/issues)
 [![Share on X](https://img.shields.io/badge/share-000000?logo=x&logoColor=white)](https://x.com/intent/tweet?text=High-performance%20User-Agent%20parser%20for%20Go%20with%20bot%20%26%20AI%20crawler%20detection&url=https://github.com/motiv8-team/go-ua-parser&hashtags=golang,useragent,botdetection)
@@ -355,6 +356,20 @@ Run benchmarks:
 ```bash
 go test -run '^$' -bench . -benchmem -count=3
 ```
+
+### Compared with other Go parsers
+
+Same laptop, no cache, December 2026. Speed is the average over the 100 most common browser strings. Crawlers is how many of the 2,162 sample strings in [crawler-user-agents](https://github.com/monperrus/crawler-user-agents) are reported as bots.
+
+| Library | Time per parse | Allocations | Crawlers found |
+|---------|---------------:|------------:|---------------:|
+| [medama-io/go-useragent](https://github.com/medama-io/go-useragent) v1.2.5 | 0.5 µs | 0 | 532 |
+| [mssola/useragent](https://github.com/mssola/useragent) v1.0.0 | 1.3 µs | 17 | 1,125 |
+| **go-ua-parser** v0.6.0 | 2.0 µs | 0 | 1,935 |
+| [mileusna/useragent](https://github.com/mileusna/useragent) v1.3.5 | 2.2 µs | 14 | 1,523 |
+| [ua-parser/uap-go](https://github.com/ua-parser/uap-go) (its cache off) | 1,377 µs | 42 | 1,283 |
+
+Read this with care: that crawler list is one of the sources for our own rules, so it favours this library. If you only need the browser, OS and device type, go-useragent is about four times faster.
 
 ## Architecture
 
