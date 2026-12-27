@@ -42,6 +42,11 @@ func (r Result) ShortBrowser() string {
 
 // ShortOS returns a compact "Name Major" string, e.g. "Windows 10".
 func (r Result) ShortOS() string {
+	// Client Hints report Windows 11 as platform version 13 or higher. The name
+	// already says 11, so that number is not part of the label.
+	if r.OS.Name == "Windows 11" {
+		return r.OS.Name
+	}
 	if r.OS.Name == "" {
 		return ""
 	}
