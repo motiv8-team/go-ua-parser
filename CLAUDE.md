@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-`go-ua-parser` — a high-performance, zero-allocation HTTP User-Agent parser library for Go.
+`go-ua-parser` — a high-performance HTTP User-Agent parser library for Go.
 Parses UA strings and Client Hints into rich structured results: browser, engine, OS, CPU, device, in-app browser, and bot/crawler/AI-agent detection.
 
 ## Build & Test
@@ -34,7 +34,7 @@ Current rule counts: ~394 browsers, ~1,159 bots, ~79 devices, ~394 apps, ~16 eng
 
 Three-stage parsing pipeline:
 1. **Tokenize** (`tokenizer.go`): Zero-alloc scanner splits UA into product tokens (name/version) and comment blocks. Uses a fixed-size buffer of 24 tokens.
-2. **Match** (`match_*.go`, `matcher.go`, `trie.go`): Hybrid trie + regex rule matcher. Each category has its own file: `match_browser.go`, `match_engine.go`, `match_os.go`, `match_device.go`, `match_cpu.go`, `match_bot.go`, `match_app.go`.
+2. **Match** (`match_*.go`, `matcher.go`, `patternset.go`): Exact rules via a hash index; all contains rules in one Aho-Corasick pass; prefix/regex rules one by one. An exact match beats any other, then the first rule in the list wins. Each category has its own file: `match_browser.go`, `match_engine.go`, `match_os.go`, `match_device.go`, `match_cpu.go`, `match_bot.go`, `match_app.go`.
 3. **Assemble** (`merge.go`): Merges Client Hints (CH takes precedence), computes convenience booleans (`IsMobile`, `IsBot`, etc.).
 
 Key types:
@@ -46,7 +46,7 @@ Key types:
 
 Additional entry points:
 - `ParseRequest(*http.Request)` — extracts UA + Client Hints headers automatically
-- `ParseRequestInto(*http.Request, *Result)` — zero-alloc variant of ParseRequest
+- `ParseRequestInto(*http.Request, *Result)` — ParseRequest into a caller-owned Result
 - `DetectBot(ua string)` — bot-only fast path
 
 ## Extensibility
@@ -57,8 +57,9 @@ Additional entry points:
 
 ## Design Principles
 
-- Zero heap allocations on hot path after parser initialization
-- Rules: trie for fast exact match, regex only for long-tail/complex patterns
+- Zero heap allocations on hot path after parser initialization (one for iOS versions, `17_4` → `17.4`); `TestParseDoesNotAllocate` guards this
+- `Bot.IsVerified` is never set by builtin rules: a User-Agent is only a claim
+- Rules: prefer exact; contains is cheap too; prefix and regex rules cost time on every token
 - `Result` is a value type returned by copy (stack-allocated when possible)
 - `ParseInto(*Result)` variant for callers who want to reuse a Result
 - Bot detection is first-class: `BotClass` enum covers search, social, monitor, scraper, ai, seo-tool

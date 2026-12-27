@@ -8,73 +8,73 @@ rules:
     name: "Googlebot"
     class: search
     vendor: "Google"
-    verified: true
+    verified: false
     match: exact
   - token: "Googlebot-Image"
     name: "Googlebot-Image"
     class: search
     vendor: "Google"
-    verified: true
+    verified: false
     match: exact
   - token: "Googlebot-Video"
     name: "Googlebot-Video"
     class: search
     vendor: "Google"
-    verified: true
+    verified: false
     match: exact
   - token: "Googlebot-News"
     name: "Googlebot-News"
     class: search
     vendor: "Google"
-    verified: true
+    verified: false
     match: exact
   - token: "Storebot-Google"
     name: "Storebot-Google"
     class: search
     vendor: "Google"
-    verified: true
+    verified: false
     match: exact
   - token: "Google-InspectionTool"
     name: "Google-InspectionTool"
     class: search
     vendor: "Google"
-    verified: true
+    verified: false
     match: exact
   - token: "bingbot"
     name: "bingbot"
     class: search
     vendor: "Microsoft"
-    verified: true
+    verified: false
     match: exact
   - token: "Bingbot"
     name: "Bingbot"
     class: search
     vendor: "Microsoft"
-    verified: true
+    verified: false
     match: exact
   - token: "YandexBot"
     name: "YandexBot"
     class: search
     vendor: "Yandex"
-    verified: true
+    verified: false
     match: exact
   - token: "Baiduspider"
     name: "Baiduspider"
     class: search
     vendor: "Baidu"
-    verified: true
+    verified: false
     match: exact
   - token: "DuckDuckBot"
     name: "DuckDuckBot"
     class: search
     vendor: "DuckDuckGo"
-    verified: true
+    verified: false
     match: exact
   - token: "Applebot"
     name: "Applebot"
     class: search
     vendor: "Apple"
-    verified: true
+    verified: false
     match: exact
   # Social
   - token: "Twitterbot"
@@ -231,7 +231,7 @@ rules:
     name: "Google-Extended"
     class: ai
     vendor: "Google"
-    verified: true
+    verified: false
     match: exact
   - token: "Amazonbot"
     name: "Amazonbot"

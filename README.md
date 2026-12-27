@@ -18,8 +18,8 @@ A high-performance, production-grade HTTP User-Agent parser for Go with first-cl
 - **14 heuristic patterns**: Catches unnamed bots via keywords (bot, crawler, spider, scraper, fetcher, archiver, validator, monitoring, etc.)
 - **Client Hints support**: `Sec-CH-UA-*` headers for accurate modern browser detection, Windows 11 detection
 - **Browser channel detection**: nightly, beta, dev, canary from version patterns
-- **High performance**: ~500K+ parses/sec per core, zero-alloc cache hits at 32ns
-- **Concurrency-safe**: Immutable Parser, sharded LRU cache (16 shards, 82ns contended)
+- **High performance**: ~500K parses/sec on one laptop core, no allocations for most User-Agents, under 1MB of memory
+- **Concurrency-safe**: Immutable Parser, sharded LRU cache (16 shards)
 - **Framework-ready**: Middleware examples for Gin, Echo, Chi, Fiber, Prometheus + `ParseRequest(*http.Request)`
 - **Observability**: OpenTelemetry attribute helper (`contrib/otel`), Prometheus example, pre/post-parse hooks
 - **Extensible**: Custom rules, pre/post-parse hooks
@@ -77,7 +77,7 @@ r := parser.Parse(uax.Input{UAString: ua, ClientHints: ch})
 // From *http.Request (auto-extracts UA + all Client Hints headers)
 r := parser.ParseRequest(httpReq)
 
-// Zero-alloc variants (reuse caller-owned Result)
+// Reuse a caller-owned Result
 parser.ParseInto(input, &result)
 parser.ParseRequestInto(httpReq, &result)
 
@@ -119,10 +119,11 @@ if bot.IsBot {
     fmt.Println(bot.Name)       // "GPTBot"
     fmt.Println(bot.Class)      // "ai"
     fmt.Println(bot.Vendor)     // "OpenAI"
-    fmt.Println(bot.IsVerified) // false
-    fmt.Println(bot.Confidence) // 1.0
+    fmt.Println(bot.Confidence) // 1
 }
 ```
+
+`Confidence` is 1 for a named bot and 0.7–0.9 for one found by a heuristic. It says how sure the parser is that the string belongs to a bot, **not** that the bot is who it claims to be: anyone can send `Googlebot`. Check the client's IP address before you trust a bot. For the same reason `IsVerified` is always false for the builtin rules; it is true only for a custom rule on which you set `Verified`.
 
 **Bot classes:** `search` | `social` | `ai` | `seo-tool` | `monitor` | `scraper` | `other`
 
@@ -142,11 +143,11 @@ Plus 14 heuristic keyword patterns that catch unnamed bots.
 ### Caching
 
 ```go
-// Simple LRU cache (32ns cache hit, 0 allocs)
+// Simple LRU cache (0 allocs on a hit)
 cached := uax.NewCachedParser(parser, 10000)
 r := cached.ParseString(ua)
 
-// Sharded cache for high concurrency (82ns contended, 0 allocs)
+// Sharded cache for high concurrency (0 allocs on a hit)
 sharded := uax.NewShardedCache(parser, 16, 1000) // 16 shards x 1000 entries
 r := sharded.ParseString(ua)
 
@@ -316,41 +317,43 @@ Complete working examples in `examples/gin/`, `examples/echo/`, `examples/chi/`,
 
 ## Performance
 
-Benchmarked on Apple M3 Pro (arm64):
+Measured on a laptop from 2016 (Intel Core i7-7500U, one core, no cache):
 
 **Parse performance:**
 
 | User-Agent Type | ns/op | B/op | allocs/op |
 |----------------|------:|-----:|----------:|
-| curl (short bot) | 284 | 0 | 0 |
-| Googlebot | 1,121 | 112 | 2 |
-| GPTBot (AI) | 1,325 | 144 | 2 |
-| Chrome Desktop | 1,852 | 272 | 5 |
-| Edge Desktop | 1,947 | 288 | 5 |
-| Firefox Desktop | 2,027 | 160 | 3 |
-| Android Chrome | 2,150 | 272 | 5 |
-| Safari Mobile | 2,529 | 336 | 7 |
-| Samsung TV | 2,598 | 264 | 5 |
-| Facebook In-App | 3,553 | 336 | 7 |
+| curl (short bot) | 202 | 0 | 0 |
+| Googlebot | 1,492 | 0 | 0 |
+| GPTBot (AI) | 1,666 | 0 | 0 |
+| Edge Desktop | 2,051 | 0 | 0 |
+| Firefox Desktop | 2,091 | 0 | 0 |
+| Chrome Desktop | 2,200 | 0 | 0 |
+| Android Chrome | 2,290 | 0 | 0 |
+| Safari Mobile | 2,314 | 8 | 1 |
+| Facebook In-App | 2,483 | 8 | 1 |
+| Samsung TV | 2,568 | 0 | 0 |
+
+The one allocation on iOS turns its version from `17_4` into `17.4`.
 
 **Cache performance:**
 
 | Cache Type | ns/op | allocs/op |
 |------------|------:|----------:|
-| LRU cache hit | 32 | 0 |
-| Sharded cache hit | 64 | 0 |
-| Sharded contended (parallel) | 82 | 0 |
+| LRU cache hit | 91 | 0 |
+| Sharded cache hit | 159 | 0 |
+| Sharded contended (parallel) | 159 | 0 |
 
 **Internal components:**
 
 | Component | ns/op | allocs/op |
 |-----------|------:|----------:|
-| Tokenizer | 75 | 0 |
-| Trie lookup | 4 | 0 |
+| Tokenizer | 127 | 0 |
+| Rule lookup (1,159 bot rules) | 61 | 0 |
 
 Run benchmarks:
 ```bash
-go test -bench Benchmark -benchmem -count=3
+go test -run '^$' -bench . -benchmem -count=3
 ```
 
 ## Architecture
@@ -360,12 +363,12 @@ Three-stage parsing pipeline:
 ```
 UA String ──→ [Tokenizer] ──→ [Matcher] ──→ [Assembler] ──→ Result
                   │                │              │
-            zero-alloc      trie (4ns)     Client Hints
-            fixed buffer    + regex        merge + derive
+            zero-alloc      hash index     Client Hints
+            fixed buffer    + one scan     merge + derive
 ```
 
 1. **Tokenize** (`tokenizer.go`): Zero-alloc scanner extracts product tokens (name/version) and comment blocks using a fixed `[24]token` buffer.
-2. **Match** (`match_*.go`, `matcher.go`, `trie.go`): Hybrid trie + linear-scan matcher. Trie handles exact-match rules in O(key-length); contains/prefix rules — plus regex rules — fall back to the indexed scan (builtin regexes are pre-compiled at codegen time; custom regexes are validated in `NewParser`).
+2. **Match** (`match_*.go`, `matcher.go`, `patternset.go`): Exact rules are found through a hash index. All contains rules are searched together in a single pass over the text (Aho-Corasick), so adding rules barely slows parsing down. The few prefix rules, and any custom regex rules, are tried one by one; custom regexes are validated in `NewParser`.
 3. **Assemble** (`merge.go`): Merges Client Hints (CH takes precedence), computes convenience booleans.
 
 Rules are defined in `rules/*.yaml` and compiled to Go source via `cmd/uagen`. Generated `rules_gen_*.go` files are committed — consumers never run the generator.

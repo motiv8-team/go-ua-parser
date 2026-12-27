@@ -56,36 +56,85 @@ func (r *rule) matches(candidate string) bool {
 	return false
 }
 
+// ruleTable holds an ordered rule list and the indexes used to search it.
+// An exact rule always beats a non-exact one; otherwise the first rule wins.
 type ruleTable struct {
-	rules       []rule
-	fastTrie    *trie
-	nonExactIdx []int
+	rules []rule
+
+	// exact maps a token to its first exact rule. exactLens is a filter in
+	// front of it: bit n of exactLens[c] is set if some exact pattern starts
+	// with byte c and is n bytes long (bit 63: 63 or longer).
+	exact     map[string]int32
+	exactLens [256]uint64
+
+	contains *patternSet // all contains rules
+	others   []int32     // prefix and regex rules, in order
 }
 
-func (rt *ruleTable) buildTrie() {
-	rt.fastTrie = newTrie()
-	rt.nonExactIdx = nil
+func (rt *ruleTable) buildIndex() {
+	rt.exact = make(map[string]int32, len(rt.rules))
+	rt.exactLens = [256]uint64{}
+	rt.contains = nil
+	rt.others = nil
+
+	var patterns []string
+	var ids []int32
 	for i := range rt.rules {
 		r := &rt.rules[i]
 		switch r.matchType {
 		case matchExact:
-			rt.fastTrie.insert(r.pattern, i+1)
+			if r.pattern == "" {
+				continue // tokens are never empty
+			}
+			if _, dup := rt.exact[r.pattern]; !dup {
+				rt.exact[r.pattern] = int32(i)
+				rt.exactLens[r.pattern[0]] |= lenBit(r.pattern)
+			}
+		case matchContains:
+			patterns = append(patterns, r.pattern)
+			ids = append(ids, int32(i))
 		default:
-			rt.nonExactIdx = append(rt.nonExactIdx, i)
+			rt.others = append(rt.others, int32(i))
 		}
+	}
+	if len(patterns) > 0 {
+		rt.contains = newPatternSet(patterns, ids, false)
 	}
 }
 
+func lenBit(s string) uint64 {
+	if len(s) >= 63 {
+		return 1 << 63
+	}
+	return 1 << uint(len(s))
+}
+
 func (rt *ruleTable) lookup(candidate string) (*rule, bool) {
-	if rt.fastTrie != nil {
-		if id, ok := rt.fastTrie.match(candidate); ok {
-			return &rt.rules[id-1], true
+	if candidate != "" && rt.exactLens[candidate[0]]&lenBit(candidate) != 0 {
+		if i, ok := rt.exact[candidate]; ok {
+			return &rt.rules[i], true
 		}
 	}
-	for _, idx := range rt.nonExactIdx {
-		if rt.rules[idx].matches(candidate) {
-			return &rt.rules[idx], true
+	return rt.lookupNonExact(candidate)
+}
+
+// lookupNonExact returns the first contains, prefix or regex rule that matches.
+func (rt *ruleTable) lookupNonExact(candidate string) (*rule, bool) {
+	best := noPattern
+	if rt.contains != nil {
+		best = rt.contains.match(candidate)
+	}
+	for _, i := range rt.others {
+		if i > best {
+			break
+		}
+		if rt.rules[i].matches(candidate) {
+			best = i
+			break
 		}
 	}
-	return nil, false
+	if best == noPattern {
+		return nil, false
+	}
+	return &rt.rules[best], true
 }

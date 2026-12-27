@@ -4,20 +4,10 @@ import "strings"
 
 // splitVersion splits "major.minor.patch..." into its first three components.
 func splitVersion(v string) (major, minor, patch string) {
-	if v == "" {
-		return "", "", ""
-	}
-	parts := strings.SplitN(v, ".", 4)
-	if len(parts) >= 1 {
-		major = parts[0]
-	}
-	if len(parts) >= 2 {
-		minor = parts[1]
-	}
-	if len(parts) >= 3 {
-		patch = parts[2]
-	}
-	return
+	major, v, _ = strings.Cut(v, ".")
+	minor, v, _ = strings.Cut(v, ".")
+	patch, _, _ = strings.Cut(v, ".")
+	return major, minor, patch
 }
 
 // majorVersion returns the major component of a version string.

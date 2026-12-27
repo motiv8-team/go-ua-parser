@@ -85,9 +85,11 @@ func (s *cacheShard) getOrParse(ua string, p *Parser) Result {
 	if e, ok := s.entries[ua]; ok {
 		s.mu.RUnlock()
 		s.mu.Lock()
-		// Re-validate: entry may have been evicted between RUnlock and Lock
-		if _, still := s.entries[ua]; still {
-			s.lru.promote(e)
+		// Look the entry up again: between RUnlock and Lock it may have been
+		// evicted, or evicted and replaced. Promoting an entry that is no
+		// longer in the list would corrupt the list.
+		if cur, still := s.entries[ua]; still {
+			s.lru.promote(cur)
 			s.hits++
 		}
 		s.mu.Unlock()

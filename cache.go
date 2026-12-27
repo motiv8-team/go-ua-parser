@@ -96,9 +96,11 @@ func (c *CachedParser) ParseString(ua string) Result {
 	if e, ok := c.entries[ua]; ok {
 		c.mu.RUnlock()
 		c.mu.Lock()
-		// Re-validate: entry may have been evicted between RUnlock and Lock
-		if _, still := c.entries[ua]; still {
-			c.lru.promote(e)
+		// Look the entry up again: between RUnlock and Lock it may have been
+		// evicted, or evicted and replaced. Promoting an entry that is no
+		// longer in the list would corrupt the list.
+		if cur, still := c.entries[ua]; still {
+			c.lru.promote(cur)
 			c.hits++
 		}
 		c.mu.Unlock()

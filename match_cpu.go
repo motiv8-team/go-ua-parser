@@ -1,7 +1,5 @@
 package uax
 
-import "strings"
-
 func (p *Parser) matchCPU(tokens []token, out *Result) {
 	for i := range tokens {
 		if tokens[i].comment != "" {
@@ -14,20 +12,27 @@ func (p *Parser) matchCPU(tokens []token, out *Result) {
 	}
 }
 
+// cpuWords are matched case-insensitively; the first one in the list wins.
+// parseCPUFromComment depends on the positions.
+var cpuWords = newWordSet(
+	"x86_64", "x86-64", "x64", "win64", "amd64", // 0-4
+	"aarch64", "arm64", // 5-6
+	"i686", "i386", "x86", // 7-9
+	"arm",     // 10
+	"android", // 11
+)
+
 func parseCPUFromComment(comment string) CPU {
-	lower := strings.ToLower(comment)
-	switch {
-	case strings.Contains(lower, "x86_64") || strings.Contains(lower, "x86-64") ||
-		strings.Contains(lower, "x64") || strings.Contains(lower, "win64") ||
-		strings.Contains(lower, "amd64"):
+	switch w := cpuWords.match(comment); {
+	case w <= 4:
 		return CPU{Architecture: "x86_64", Bits: 64}
-	case strings.Contains(lower, "aarch64") || strings.Contains(lower, "arm64"):
+	case w <= 6:
 		return CPU{Architecture: "arm64", Bits: 64}
-	case strings.Contains(lower, "i686") || strings.Contains(lower, "i386") || strings.Contains(lower, "x86"):
+	case w <= 9:
 		return CPU{Architecture: "x86", Bits: 32}
-	case strings.Contains(lower, "armv7") || strings.Contains(lower, "armv6") || strings.Contains(lower, "arm"):
+	case w == 10:
 		return CPU{Architecture: "arm", Bits: 32}
-	case strings.Contains(lower, "android"):
+	case w == 11:
 		// Most Android devices are arm64 these days
 		return CPU{Architecture: "arm64", Bits: 64}
 	}

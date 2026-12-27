@@ -11,44 +11,32 @@ func (p *Parser) matchBot(tokens []token, ua string, out *Result) {
 		tk := &tokens[i]
 		if tk.name != "" {
 			if r, ok := p.bots.lookup(tk.name); ok {
-				out.Bot = Bot{
-					IsBot:      true,
-					Name:       r.botName,
-					Class:      r.botClass,
-					Vendor:     r.botVendor,
-					IsVerified: r.botIsVerified,
-					Version:    tk.version,
-				}
-				out.IsBot = true
+				out.setBot(r, tk.version)
 				return
 			}
 		}
 	}
 	// Also check comments for bot names (e.g. "compatible; Googlebot/2.1; ...")
 	for i := range tokens {
-		if tokens[i].comment != "" {
-			parts := strings.Split(tokens[i].comment, ";")
-			for _, part := range parts {
-				part = strings.TrimSpace(part)
-				// Extract name/version from part
-				name := part
-				ver := ""
-				if slashIdx := strings.IndexByte(part, '/'); slashIdx >= 0 {
-					name = part[:slashIdx]
-					ver = part[slashIdx+1:]
-				}
-				if r, ok := p.bots.lookup(name); ok {
-					out.Bot = Bot{
-						IsBot:      true,
-						Name:       r.botName,
-						Class:      r.botClass,
-						Vendor:     r.botVendor,
-						IsVerified: r.botIsVerified,
-						Version:    ver,
-					}
-					out.IsBot = true
-					return
-				}
+		rest := tokens[i].comment
+		for rest != "" {
+			part := rest
+			if semi := strings.IndexByte(rest, ';'); semi >= 0 {
+				part, rest = rest[:semi], rest[semi+1:]
+			} else {
+				rest = ""
+			}
+			// Extract name/version from part
+			name, ver := strings.TrimSpace(part), ""
+			if slash := strings.IndexByte(name, '/'); slash >= 0 {
+				name, ver = name[:slash], name[slash+1:]
+			}
+			if name == "" {
+				continue
+			}
+			if r, ok := p.bots.lookup(name); ok {
+				out.setBot(r, ver)
+				return
 			}
 		}
 	}
@@ -58,6 +46,20 @@ func (p *Parser) matchBot(tokens []token, ua string, out *Result) {
 		out.Bot = bot
 		out.IsBot = true
 	}
+}
+
+// setBot records a match against a named bot rule.
+func (out *Result) setBot(r *rule, version string) {
+	out.Bot = Bot{
+		IsBot:      true,
+		Name:       r.botName,
+		Class:      r.botClass,
+		Vendor:     r.botVendor,
+		IsVerified: r.botIsVerified,
+		Version:    version,
+		Confidence: 1,
+	}
+	out.IsBot = true
 }
 
 // containsFold checks if s contains substr (case-insensitive) without allocating.
@@ -93,19 +95,17 @@ func hasPrefixFold(s, prefix string) bool {
 }
 
 // botWords are common bot indicators (matched case-insensitively).
-var botWords = [...]string{
+// "bot/" must stay first: see detectBotHeuristic.
+var botWords = newWordSet(
 	"bot/", "bot;", "bot ", "crawler", "spider", "scraper",
 	"archiver", "transcoder", "fetcher", "validator",
 	"checker", "extractor", "monitoring", "analyzer",
-}
+)
 
-func containsBotWord(s string) bool {
-	for _, w := range botWords {
-		if containsFold(s, w) {
-			return true
-		}
-	}
-	return false
+// cliTools are HTTP clients recognised by prefix (matched case-insensitively).
+var cliTools = [...]string{
+	"curl/", "wget/", "python-requests/", "httpie/", "java/",
+	"go-http-client/", "node-fetch/", "axios/", "libwww-perl/", "php/",
 }
 
 // androidDetails returns the bounds of the part of an Android platform comment
@@ -135,11 +135,12 @@ func detectBotHeuristic(ua string) Bot {
 	// Sogou names its crawlers "Sogou web spider/4.0", "Sogou-Test-Spider/4.0"
 	// and so on. "Sogou" alone is not enough: it also makes browsers.
 	if strings.Contains(ua, "Sogou") && containsFold(ua, "spider") {
-		return Bot{IsBot: true, Name: "Sogou Spider", Class: BotSearch, Vendor: "Sogou"}
+		return Bot{IsBot: true, Name: "Sogou Spider", Class: BotSearch, Vendor: "Sogou", Confidence: 1}
 	}
 
 	start, end := androidDetails(ua)
-	if containsBotWord(ua[:start]) || containsBotWord(ua[end:]) || containsFold(ua[start:end], "bot/") {
+	if botWords.match(ua[:start]) != noPattern || botWords.match(ua[end:]) != noPattern ||
+		botWords.match(ua[start:end]) == 0 { // only "bot/" counts in a device model
 		return Bot{IsBot: true, Class: BotOther, Confidence: 0.7}
 	}
 
@@ -154,7 +155,6 @@ func detectBotHeuristic(ua string) Bot {
 	}
 
 	// Known CLI tools (case-insensitive prefix check)
-	cliTools := []string{"curl/", "wget/", "python-requests/", "httpie/", "java/", "go-http-client/", "node-fetch/", "axios/", "libwww-perl/", "php/"}
 	for _, tool := range cliTools {
 		if hasPrefixFold(ua, tool) {
 			name := ua[:strings.IndexByte(ua, '/')]

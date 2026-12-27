@@ -45,10 +45,10 @@ func TestRuleMatchContains(t *testing.T) {
 	}
 }
 
-func TestBuildTrieIndexesPrecompiledRegex(t *testing.T) {
-	// buildTrie no longer compiles regex patterns itself — that now happens
+func TestBuildIndexIndexesPrecompiledRegex(t *testing.T) {
+	// buildIndex no longer compiles regex patterns itself — that now happens
 	// at codegen time for builtins (cmd/uagen) and during custom-rule
-	// conversion for user-supplied rules (custom_rules.go). buildTrie must
+	// conversion for user-supplied rules (custom_rules.go). buildIndex must
 	// still read-only index a matchRegex rule that already carries a
 	// compiled re, and lookup must use it.
 	rt := ruleTable{
@@ -56,10 +56,10 @@ func TestBuildTrieIndexesPrecompiledRegex(t *testing.T) {
 			{pattern: `(?i)PetalBot`, matchType: matchRegex, re: regexp.MustCompile(`(?i)PetalBot`), botName: "PetalBot"},
 		},
 	}
-	rt.buildTrie()
+	rt.buildIndex()
 
 	if rt.rules[0].re == nil {
-		t.Fatal("buildTrie must not clear a pre-compiled re")
+		t.Fatal("buildIndex must not clear a pre-compiled re")
 	}
 	r, ok := rt.lookup("petalbot")
 	if !ok {
@@ -73,21 +73,21 @@ func TestBuildTrieIndexesPrecompiledRegex(t *testing.T) {
 	}
 }
 
-func TestBuildTrieNilRegexNeverMatches(t *testing.T) {
-	// buildTrie must not attempt to compile regex patterns — compilation is
+func TestBuildIndexNilRegexNeverMatches(t *testing.T) {
+	// buildIndex must not attempt to compile regex patterns — compilation is
 	// the responsibility of the code generator (builtins) and custom-rule
 	// validation in NewParser (custom rules), both of which reject invalid
 	// patterns before a rule ever reaches a ruleTable. If a matchRegex rule
-	// somehow arrives with a nil re, buildTrie must index it without
+	// somehow arrives with a nil re, buildIndex must index it without
 	// panicking, and it must never match.
 	rt := ruleTable{
 		rules: []rule{
 			{pattern: `(a)\1`, matchType: matchRegex, botName: "Bad"},
 		},
 	}
-	rt.buildTrie() // must not panic
+	rt.buildIndex() // must not panic
 	if rt.rules[0].re != nil {
-		t.Error("buildTrie must not compile regex patterns; re should remain nil")
+		t.Error("buildIndex must not compile regex patterns; re should remain nil")
 	}
 	if _, ok := rt.lookup("aa"); ok {
 		t.Error("a matchRegex rule with nil re must never match")
@@ -101,7 +101,7 @@ func TestRuleTableLookup(t *testing.T) {
 			{pattern: "Firefox", matchType: matchExact, browserName: "Firefox", engineName: "Gecko"},
 		},
 	}
-	rt.buildTrie()
+	rt.buildIndex()
 
 	r, ok := rt.lookup("Chrome")
 	if !ok {
